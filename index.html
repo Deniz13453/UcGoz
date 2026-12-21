@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UçGöz · Üniforma ve Duygu Ön Tarama Paneli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23134e4a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%235eead4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" class="logo"><rect width="40" height="40" rx="10" fill="#0f3d3a"/><circle cx="20" cy="20" r="9" fill="none" stroke="#5eead4" stroke-width="3.2"/><circle cx="20" cy="20" r="3.2" fill="#5eead4"/><path d="M6 20h5M29 20h5" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><b>UçGöz</b><span>Üniforma ve duygu ön tarama</span></div>
+  </div>
+  <nav id="nav">
+    <button data-page="canli" class="active"><svg viewBox="0 0 24 24"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Canlı Tarama</button>
+    <button data-page="kalibrasyon"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Kalibrasyon</button>
+    <button data-page="analiz"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Uyum Analizi</button>
+    <button data-page="performans"><svg viewBox="0 0 24 24"><path d="M12 13l4-4"/><path d="M3 15a9 9 0 1 1 18 0"/><path d="M3 19h18"/></svg>Performans</button>
+    <button data-page="kayitlar"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>Anonim Kayıtlar</button>
+    <button data-page="ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ayarlar ve Gizlilik</button>
+  </nav>
+  <div class="privacy">
+    <h4>Gizlilik ilkeleri</h4>
+    <ul>
+      <li>Görüntüler yalnızca bellekte işlenir, kaydedilmez</li>
+      <li>Kimlik tespiti ve yüz eşleştirme yapılmaz</li>
+      <li>İnternete veri gönderilmez</li>
+      <li>Disiplin kararı veya tanı üretilmez</li>
+    </ul>
+  </div>
+  <div class="sys" id="sysBox">Cihaz: <span id="sysModel">tarayıcı</span></div>
+</aside>
+
+<main>
+  <header class="topbar">
+    <div>
+      <h1 id="pageTitle">Canlı Tarama</h1>
+      <p id="pageSub">Kamera görüntüsü uç cihazda işlenir; ham görüntü saklanmaz.</p>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chipSource">Kaynak: Demo</span>
+      <span class="chip" id="chipModel">Yüz modeli: bekliyor</span>
+      <span class="chip ok">Yerel işleme</span>
+    </div>
+  </header>
+
+  <!-- ============ CANLI ============ -->
+  <section class="page active" id="page-canli">
+    <div class="grid-live">
+      <div class="col">
+        <div class="source-slot" data-for="canli"></div>
+        <div class="card">
+          <div class="card-head"><h3>Rehberlik servisi için destek sinyalleri</h3><span class="muted small">Tanı değildir · görüntü içermez</span></div>
+          <div id="signalList" class="signal-list"><p class="empty">Henüz destek sinyali yok. Bir kişide gerginlik göstergesi ardışık karelerde sürekli olarak eşiği aşarsa burada anonim numarasıyla listelenir.</p></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="perf-strip">
+          <div><span>FPS</span><b id="pFps">—</b></div>
+          <div><span>Gecikme</span><b id="pMs">—</b></div>
+          <div><span>RAM</span><b id="pRam">—</b></div>
+          <div><span>CPU sıcaklığı</span><b id="pTemp">—</b></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Algılanan kişiler</h3>
+            <div class="row gap"><label class="switch"><input type="checkbox" id="runToggle" checked><span></span>Tarama</label></div>
+          </div>
+          <div id="trackCards" class="track-cards"><p class="empty">Görüntüde kişi algılanmadı.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Oturum özeti</h3><button class="btn ghost small" id="btnResetSession">Sıfırla</button></div>
+          <div class="kpis four" id="sessionKpis"></div>
+          <p class="muted small">Her kişi görüntüden çıktığında, zamansal oylamanın son kararı bir kez sayılır. Kişi bilgisi tutulmaz.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KALİBRASYON ============ -->
+  <section class="page" id="page-kalibrasyon">
+    <div class="grid-live">
+      <div class="col">
+        <div class="source-slot" data-for="kalibrasyon"></div>
+        <div class="card">
+          <div class="card-head"><h3>Anlık ölçüm (en yakın kişi)</h3></div>
+          <div class="kpis four" id="calLive"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-head"><h3>1. Üniforma referans renkleri</h3></div>
+          <p class="muted small">Üniformalı bir manken veya örnek kıyafet kameranın önündeyken <b>Referans renk al</b> düğmesine basın. Gövde bölgesindeki baskın renk CIELAB uzayında kaydedilir.</p>
+          <div id="refList" class="ref-list"></div>
+          <div class="row gap wrap">
+            <button class="btn" id="btnRefCapture">Referans renk al</button>
+            <label class="btn ghost">Renk seç<input type="color" id="refPicker" value="#1f2a44" hidden></label>
+          </div>
+          <div class="field"><label>Renk toleransı (ΔE) <b id="vTol"></b></label><input type="range" id="sTol" min="6" max="35" step="1"></div>
+          <div class="field"><label>Bütünlük eşiği – gövdede üniforma rengi oranı <b id="vCov"></b></label><input type="range" id="sCov" min="0.15" max="0.9" step="0.01"></div>
+          <div class="field"><label>Renk eşiği – bu oranın altı “renk uygunsuz” <b id="vCovLow"></b></label><input type="range" id="sCovLow" min="0.02" max="0.4" step="0.01"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>2. Okul arması referansı</h3></div>
+          <div class="row gap center">
+            <canvas id="badgePreview" width="64" height="76" class="badge-prev"></canvas>
+            <div class="grow">
+              <p class="muted small">Arma, gövdenin sol göğüs bölgesinde (görüntüde sağ üst) aranır. Referansı arma görselinden ya da canlı görüntüden alın.</p>
+              <div class="row gap wrap">
+                <button class="btn" id="btnBadgeCapture">Canlı görüntüden al</button>
+                <label class="btn ghost">Görsel yükle<input type="file" id="badgeFile" accept="image/*" hidden></label>
+                <button class="btn ghost" id="btnBadgeDefault">Demo arması</button>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>Arma eşiği <b id="vBadge"></b></label><input type="range" id="sBadge" min="0.2" max="0.9" step="0.01"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>3. Belirsizlik ve insan kontrolü</h3></div>
+          <div class="field"><label>Eşik çevresindeki belirsizlik payı <b id="vMargin"></b></label><input type="range" id="sMargin" min="0" max="0.2" step="0.01"></div>
+          <div class="field"><label>En düşük ortam parlaklığı <b id="vMinLight"></b></label><input type="range" id="sMinLight" min="0" max="0.4" step="0.01"></div>
+          <div class="field"><label>Zamansal oylama penceresi (kare) <b id="vUWin"></b></label><input type="range" id="sUWin" min="3" max="30" step="1"></div>
+          <p class="muted small">Skor eşiğe belirsizlik payından daha yakınsa, ışık yetersizse veya son karelerdeki kararlar %60’tan az oranda aynıysa sistem karar vermez ve <b>İnsan kontrolü gerekli</b> sonucunu üretir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANALİZ ============ -->
+  <section class="page" id="page-analiz">
+    <div class="card filters">
+      <div class="row gap wrap center">
+        <div class="field inline"><label>Kaynak</label><select id="fSource"><option value="">Tümü</option><option value="canli">Canlı gözlem</option><option value="deney">Demo deney</option></select></div>
+        <div class="field inline"><label>Işık</label><select id="fLight"><option value="">Tümü</option></select></div>
+        <div class="field inline"><label>Mesafe</label><select id="fDist"><option value="">Tümü</option></select></div>
+        <div class="grow"></div>
+        <button class="btn ghost" id="btnDemoExp">Demo deneyini çalıştır</button>
+      </div>
+      <div id="expProgress" class="progress hidden"><div></div></div>
+    </div>
+    <div id="analysisEmpty" class="card empty-card">
+      <h3>Henüz gözlem kaydı yok</h3>
+      <p>Canlı Tarama ekranında bir kişinin kartındaki <b>Gözlem kaydet</b> düğmesiyle nöbetçi öğretmen ve PDR uzmanı gözlemlerini sistem kararıyla eşleştirin. Sistemi denemek için <b>Demo deneyini çalıştır</b> düğmesi sentetik mankenlerle 3 ışık × 3 mesafe koşulunda deney yürütür.</p>
+    </div>
+    <div id="analysisBody" class="hidden">
+      <h2 class="sec">Üniforma uygunluğu</h2>
+      <div class="kpis six" id="uKpis"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>Karmaşıklık matrisi</h3><span class="muted small">satır: öğretmen gözlemi · sütun: sistem</span></div><div id="uCm"></div></div>
+        <div class="card"><div class="card-head"><h3>Sınıf bazında başarı</h3></div><div id="uClass"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>Işık koşuluna göre</h3></div><div id="uLight"></div></div>
+        <div class="card"><div class="card-head"><h3>Mesafeye göre</h3></div><div id="uDist"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>İnsan kontrolüne yönlendirme</h3></div><div class="grid-2 tight"><div id="uReview"></div><div id="uErrors"></div></div></div>
+      <h2 class="sec">Duygu ön tarama sinyali</h2>
+      <div class="kpis six" id="eKpis"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>Sinyal – PDR gözlemi matrisi</h3></div><div id="eCm"></div></div>
+        <div class="card"><div class="card-head"><h3>Koşullara göre hatalı uyarı oranı</h3></div><div id="eCond"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERFORMANS ============ -->
+  <section class="page" id="page-performans">
+    <div class="kpis six" id="perfKpis"></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-head"><h3>Son 60 saniye</h3></div><div id="perfChart"></div></div>
+      <div class="card">
+        <div class="card-head"><h3>Performans günlüğü</h3></div>
+        <p class="muted small">Günlük açıkken her 5 saniyede ortalama FPS, gecikme, RAM ve CPU sıcaklığı seçili koşul ve model giriş boyutuyla kaydedilir.</p>
+        <div class="row gap wrap">
+          <div class="field inline"><label>Işık</label><select id="logLight"></select></div>
+          <div class="field inline"><label>Mesafe</label><select id="logDist"></select></div>
+          <div class="field inline"><label>Model giriş boyutu</label><select id="logInput"><option>160</option><option>224</option><option selected>320</option><option>416</option></select></div>
+        </div>
+        <div class="row gap"><label class="switch"><input type="checkbox" id="logToggle"><span></span>Günlüğü kaydet</label><span class="muted small" id="logCount"></span></div>
+        <div class="stage-bars" id="stageBars"></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-head"><h3>Model giriş boyutuna göre ortalamalar</h3><div class="row gap"><button class="btn ghost small" id="btnPerfCsv">CSV indir</button><button class="btn ghost small danger" id="btnPerfClear">Günlüğü temizle</button></div></div><div id="perfTable"></div></div>
+  </section>
+
+  <!-- ============ KAYITLAR ============ -->
+  <section class="page" id="page-kayitlar">
+    <div class="card">
+      <div class="card-head"><h3>Gözlem – sistem kayıtları</h3>
+        <div class="row gap"><button class="btn ghost small" id="btnCsv">CSV indir</button><button class="btn ghost small" id="btnJson">Yedek al (JSON)</button><label class="btn ghost small">Yedek yükle<input type="file" id="jsonFile" accept=".json" hidden></label></div>
+      </div>
+      <div class="row gap wrap center">
+        <div class="field inline"><label>Kaynak</label><select id="rSource"><option value="">Tümü</option><option value="canli">Canlı gözlem</option><option value="deney">Demo deney</option></select></div>
+        <label class="check"><input type="checkbox" id="rOnlyErr"> Yalnızca uyuşmazlıklar</label>
+        <label class="check"><input type="checkbox" id="rOnlyRev"> Yalnızca insan kontrolü</label>
+        <div class="grow"></div><span class="muted small" id="rCount"></span>
+      </div>
+      <div class="table-wrap"><table class="data" id="recTable"></table></div>
+      <p class="muted small">Kayıtlarda ad, numara, fotoğraf veya yüz verisi bulunmaz. “K-” ile başlayan takip numarası yalnızca oturum içinde geçerlidir.</p>
+    </div>
+  </section>
+
+  <!-- ============ AYARLAR ============ -->
+  <section class="page" id="page-ayarlar">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Duygu ön tarama modülü</h3></div>
+        <label class="switch"><input type="checkbox" id="setEmo"><span></span>Yüz ifadesi ön taramasını çalıştır</label>
+        <div class="field"><label>Gerginlik eşiği <b id="vEThr"></b></label><input type="range" id="sEThr" min="0.2" max="0.9" step="0.01"></div>
+        <div class="field"><label>Zamansal oylama penceresi (kare) <b id="vEWin"></b></label><input type="range" id="sEWin" min="5" max="40" step="1"></div>
+        <div class="field"><label>Eşiği aşan kare oranı (süreklilik) <b id="vESus"></b></label><input type="range" id="sESus" min="0.3" max="1" step="0.05"></div>
+        <p class="muted small">Gerginlik göstergesi = öfkeli + 0,8 × korkmuş + 0,3 × üzgün olasılıklarının ortalaması. Destek sinyali yalnızca pencere boyunca sürekli yüksek kaldığında üretilir; tek karelik ifadeler (göz kısma, esneme) elenir.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Kamera ve görüntü</h3></div>
+        <label class="switch"><input type="checkbox" id="setBlur" ><span></span>Önizlemede yüzleri pikselleştir</label>
+        <label class="switch"><input type="checkbox" id="setOverlay"><span></span>Analiz bölgelerini göster</label>
+        <div class="field"><label>Yüz algılayıcı giriş boyutu</label><select id="setInput"><option>160</option><option>224</option><option>320</option><option>416</option></select></div>
+        <div class="field"><label>Analiz hızı sınırı (kare/sn)</label><select id="setMaxFps"><option>5</option><option>10</option><option>15</option><option>30</option></select></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Deney koşulları</h3></div>
+        <div class="field"><label>Işık koşulları (her satır bir koşul)</label><textarea id="setLights" rows="3"></textarea></div>
+        <div class="field"><label>Mesafe koşulları</label><textarea id="setDists" rows="3"></textarea></div>
+        <button class="btn" id="btnSaveConds">Koşulları kaydet</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Veri yönetimi</h3></div>
+        <p class="muted small">Tüm kayıtlar yalnızca bu cihazdaki tarayıcıda tutulur. Sunucuya, buluta veya internete gönderilmez.</p>
+        <div class="row gap wrap">
+          <button class="btn ghost danger" id="btnClearRecs">Gözlem kayıtlarını sil</button>
+          <button class="btn ghost danger" id="btnResetAll">Tüm ayarları sıfırla</button>
+        </div>
+        <h4 class="mt">Kapsam dışı işlemler</h4>
+        <ul class="plain">
+          <li>Yüz tanıma, kimlik eşleştirme ve biyometrik şablon çıkarma</li>
+          <li>Otomatik yoklama, disiplin kararı veya klinik/psikolojik tanı</li>
+          <li>Görüntünün diske, sunucuya veya buluta kaydedilmesi</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Görüntü kaynağı paneli (aktif sayfaya taşınır; kaynak gerektirmeyen sayfalarda gizli bekler) -->
+<div id="panelPark" class="hidden">
+<div id="sourcePanel" class="card source-card">
+  <div class="card-head">
+    <h3>Görüntü kaynağı</h3>
+    <div class="seg" id="srcSeg"><button data-mode="camera">Kamera</button><button data-mode="file">Dosya</button><button data-mode="demo" class="on">Demo</button></div>
+  </div>
+  <div class="preview-wrap"><canvas id="preview" width="640" height="480"></canvas><div class="preview-msg hidden" id="previewMsg"></div><span class="live-dot" id="liveDot">CANLI · kayıt yok</span></div>
+  <div class="src-ctl" data-mode="camera">
+    <div class="row gap wrap center"><select id="camSelect"><option value="">Varsayılan kamera</option></select><button class="btn" id="btnCam">Kamerayı başlat</button></div>
+  </div>
+  <div class="src-ctl hidden" data-mode="file">
+    <div class="row gap wrap center"><label class="btn">Görsel / video seç<input type="file" id="fileInput" accept="image/*,video/*" multiple hidden></label><button class="btn ghost small" id="filePrev">◀</button><span id="fileName" class="muted small">Dosya seçilmedi</span><button class="btn ghost small" id="fileNext">▶</button></div>
+  </div>
+  <div class="src-ctl hidden" data-mode="demo">
+    <div class="row gap wrap center">
+      <div class="field inline"><label>Kıyafet</label><select id="dOutfit"><option value="rastgele">Rastgele</option><option value="uygun">Uygun üniforma</option><option value="arma">Armasız ceket</option><option value="renk">Farklı renk kıyafet</option><option value="butunluk">Üniforma üstü mont</option></select></div>
+      <div class="field inline"><label>Işık</label><select id="dLight"><option value="sabah">Sabah</option><option value="ogle">Öğle</option><option value="yapay">Yapay ışık</option></select></div>
+      <div class="field inline"><label>Mesafe</label><select id="dDist"><option value="0">1 m</option><option value="1" selected>2 m</option><option value="2">3 m</option></select></div>
+      <div class="field inline"><label>İfade (simüle)</label><select id="dMood"><option value="rastgele">Rastgele</option><option value="sakin">Sakin</option><option value="gergin">Gergin</option></select></div>
+      <button class="btn ghost small" id="dNext">Sonraki kişi</button>
+    </div>
+    <p class="muted small demo-note">Demo kipinde yüzsüz sentetik manken kullanılır; yüz ifadesi olasılıkları simüle edilir.</p>
+  </div>
+</div>
+</div>
+
+<!-- Gözlem kaydı penceresi -->
+<div class="modal hidden" id="obsModal">
+  <div class="modal-box">
+    <div class="card-head"><h3>Gözlem kaydı – <span id="obsTrack"></span></h3><button class="btn ghost small" id="obsClose">✕</button></div>
+    <div class="obs-sys" id="obsSys"></div>
+    <div class="grid-2 tight">
+      <div class="field"><label>Nöbetçi öğretmen gözlemi (üniforma)</label><select id="obsU"></select></div>
+      <div class="field"><label>PDR uzmanı gözlemi (duygu durumu)</label><select id="obsE"><option value="sakin">Belirgin gerginlik yok</option><option value="gergin">Belirgin stres / öfke belirtisi</option><option value="belirsiz">Emin değilim</option></select></div>
+      <div class="field"><label>Işık koşulu</label><select id="obsL"></select></div>
+      <div class="field"><label>Mesafe</label><select id="obsD"></select></div>
+    </div>
+    <div class="field"><label>Not (isteğe bağlı – kişisel bilgi yazmayın)</label><input type="text" id="obsNote" maxlength="120" placeholder="ör. çanta askısı armayı kısmen kapatıyor"></div>
+    <div class="row gap end"><button class="btn ghost" id="obsCancel">Vazgeç</button><button class="btn" id="obsSave">Kaydet</button></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="lib/face-api.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/emotion.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/metrics.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
