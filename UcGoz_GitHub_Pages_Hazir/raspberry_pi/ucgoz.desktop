@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=UçGöz
+Comment=Üniforma ve duygu ön tarama paneli
+Exec=/home/pi/UcGoz/raspberry_pi/ucgoz-kiosk.sh
+X-GNOME-Autostart-enabled=true
